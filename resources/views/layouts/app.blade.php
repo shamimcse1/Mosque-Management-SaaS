@@ -16,8 +16,10 @@
 <div x-data="{ open: false }" class="min-h-screen bg-gray-50 lg:flex">
 
     {{-- Sidebar (default position set in CSS so it never flashes before Alpine boots) --}}
+    {{-- Desktop: sticky, full-viewport, self-scrolling — always visible on every
+         page regardless of content height. Mobile: unchanged slide-in drawer. --}}
     <aside
-           class="fixed inset-y-0 left-0 z-40 w-64 -translate-x-full transform border-r border-gray-200 bg-white transition-transform duration-200 lg:static lg:translate-x-0"
+           class="fixed inset-y-0 left-0 z-40 w-64 shrink-0 -translate-x-full transform border-r border-gray-200 bg-white transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0"
            :class="{ 'translate-x-0': open }">
         <div class="flex h-full flex-col">
             {{-- Brand --}}

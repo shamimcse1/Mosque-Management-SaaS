@@ -119,14 +119,36 @@ Because the app is multi-tenant by **subdomain**, you access it via hostnames:
 
 ### Demo credentials (created by the seeder)
 
-| Role | URL | Email | Password |
-|---|---|---|---|
-| Platform Super Admin | `localhost/admin` | `superadmin@mosqueapp.test` | `password` |
-| Mosque Admin | `peace.localhost/dashboard` | `admin@peace.test` | `password` |
+All demo accounts use the password **`password`**.
+
+**Blade web apps** (session login, by subdomain):
+
+| Role | Where to sign in | Email |
+|---|---|---|
+| Platform Super Admin | `localhost:8000/admin` | `superadmin@mosqueapp.test` |
+| Mosque Admin | `peace.localhost:8000/dashboard` | `admin@peace.test` |
+
+**Web portal & mobile API** — the token-based SPA at **`localhost:8000/app`**
+(same credentials work for `POST /api/v1/auth/login`; the workspace is resolved
+from the token). The portal is role-aware, so each account lands on its own set
+of screens:
+
+| Role | Email | Sees |
+|---|---|---|
+| Mosque Admin | `admin@peace.test` | Everything — students, admissions, academics, fees, dashboards |
+| Teacher | `teacher@peace.test` | Assigned classes, mark attendance, grade assignments |
+| Student | `student@peace.test` | Own attendance, timetable, results, assignments, fees |
+| Parent | `parent@peace.test` | Their children's attendance, results and fees |
+| Accountant | *(assign the `Accountant` role to any user)* | Fee collection + reports |
+
+> The `Mosque Admin` account also works in the portal (its role grants full
+> access). `Accountant` isn't pre-seeded — create a user and assign the role, or
+> use the admin account to try the fee-collection screens.
 
 The demo tenant **"Peace Central Mosque"** is on the Professional plan and comes
 pre-loaded with members, staff, donations, finance entries, prayer settings,
-events, classes/students, a nikah record, assets, announcements, and an invoice.
+events, classes/students (with teacher/parent portal accounts linked), a nikah
+record, assets, announcements, and an invoice.
 
 ---
 

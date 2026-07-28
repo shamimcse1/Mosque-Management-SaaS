@@ -43,7 +43,7 @@ class DemoTenantSeeder extends Seeder
 
             // A few sample members, created within the tenant context so the
             // BelongsToTenant trait stamps tenant_id automatically.
-            app(\App\Modules\Tenancy\Support\TenantContext::class)->runAs($tenant, function () {
+            app(\App\Modules\Tenancy\Support\TenantContext::class)->runAs($tenant, function () use ($tenant) {
                 // Fill the public profile (created empty by the provisioning event).
                 \App\Modules\MosqueProfile\Models\MosqueProfile::first()?->update([
                     'about'     => 'A community mosque serving the neighbourhood with daily prayers, education and charity.',
@@ -177,6 +177,41 @@ class DemoTenantSeeder extends Seeder
                     $exam->results()->create([
                         'student_id' => $student->id, 'marks_obtained' => $marks,
                         'grade' => \App\Modules\Education\Models\ExamResult::gradeFor($marks),
+                    ]);
+                }
+
+                // Portal login accounts (Teacher / Student / Parent), linked to
+                // their domain records so the mobile API + web portal (/app) can
+                // be tried immediately. All use the password "password".
+                app(\Spatie\Permission\PermissionRegistrar::class)->setPermissionsTeamId($tenant->id);
+
+                $teacherUser = User::create([
+                    'tenant_id' => $tenant->id, 'name' => $teacher->name,
+                    'email' => 'teacher@peace.test', 'password' => Hash::make('password'),
+                ]);
+                $teacherUser->assignRole('Teacher');
+                $teacher->update(['user_id' => $teacherUser->id]);
+
+                $firstStudent = \App\Modules\Education\Models\Student::orderBy('id')->first();
+                $studentUser = User::create([
+                    'tenant_id' => $tenant->id, 'name' => $firstStudent->name,
+                    'email' => 'student@peace.test', 'password' => Hash::make('password'),
+                ]);
+                $studentUser->assignRole('Student');
+                $firstStudent->update(['user_id' => $studentUser->id]);
+
+                $parentUser = User::create([
+                    'tenant_id' => $tenant->id, 'name' => 'Abdullah Rahman',
+                    'email' => 'parent@peace.test', 'password' => Hash::make('password'),
+                ]);
+                $parentUser->assignRole('Parent');
+                $guardian = \App\Modules\Education\Models\Guardian::create([
+                    'user_id' => $parentUser->id, 'name' => 'Abdullah Rahman',
+                    'relationship' => 'father', 'phone' => '01799000000',
+                ]);
+                foreach (\App\Modules\Education\Models\Student::all() as $child) {
+                    $guardian->students()->syncWithoutDetaching([
+                        $child->id => ['tenant_id' => $tenant->id, 'is_primary' => true],
                     ]);
                 }
             });

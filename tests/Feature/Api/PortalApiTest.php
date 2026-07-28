@@ -80,6 +80,26 @@ class PortalApiTest extends TestCase
             ->assertJsonStructure(['data' => ['students', 'teachers', 'classes', 'attendance_today', 'fees', 'upcoming_exams']]);
     }
 
+    public function test_teacher_dashboard_includes_operational_data(): void
+    {
+        [$user, $token] = $this->actor('teach2@peace.test', 'Teacher');
+        app(TenantContext::class)->runAs($this->tenant, function () use ($user) {
+            $teacher = \App\Modules\Education\Models\Teacher::create(['name' => 'T2', 'status' => 'active', 'user_id' => $user->id]);
+            $this->class->update(['teacher_id' => $teacher->id]);
+            Student::create(['name' => 'Kid', 'status' => 'active', 'education_class_id' => $this->class->id]);
+        });
+
+        $this->as($token)->getJson('/api/v1/dashboard')
+            ->assertOk()
+            ->assertJsonPath('data.role', 'teacher')
+            ->assertJsonPath('data.students', 1)
+            ->assertJsonPath('data.unread_messages', 0)
+            ->assertJsonStructure(['data' => [
+                'assigned_classes', 'students', 'today_attendance',
+                'pending_grading', 'recent_submissions', 'upcoming_exams', 'unread_messages',
+            ]]);
+    }
+
     public function test_student_dashboard_and_portal(): void
     {
         [$student, $token] = $this->makeStudentUser('kid@peace.test');

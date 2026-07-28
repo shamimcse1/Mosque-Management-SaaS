@@ -286,6 +286,12 @@ Route::middleware(['tenant', 'auth', 'tenant.member'])->group(function () {
         });
     });
 
+    // Student Management System — the API web portal embedded in the admin shell.
+    // Authorization (education.view OR education.self) is checked in the controller.
+    Route::middleware('feature:module.education')
+        ->get('/sms/{view?}', [\App\Modules\Education\Http\Controllers\SmsController::class, 'show'])
+        ->name('sms');
+
     // Events — scheduling + capacity-limited registrations + attendance.
     Route::middleware('feature:module.events')->group(function () {
         Route::get('events', [EventController::class, 'index'])
