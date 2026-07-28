@@ -42,8 +42,10 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Always JSON for the API; elsewhere honour standard content negotiation
+        // (the React login posts with Accept: application/json and needs 422s).
         $exceptions->shouldRenderJsonWhen(
-            fn (Request $request) => $request->is('api/*'),
+            fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
 
         // Shape API exceptions into the standard envelope.

@@ -41,7 +41,9 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <style>[x-cloak]{display:none!important}</style>
 </head>
-<body class="font-sans antialiased bg-gray-50 text-gray-800">
+<body class="font-sans antialiased bg-gray-50 text-gray-800"
+      x-data="{ lang: localStorage.getItem('public_lang') || 'bn' }"
+      x-init="$watch('lang', v => localStorage.setItem('public_lang', v))">
     @php
         $navItems = collect([
             ['label' => 'Home',          'url' => url('/'),                     'section' => null],
@@ -70,6 +72,7 @@
                     <a href="{{ $item['url'] }}" class="hover:text-emerald-200">{{ $item['label'] }}</a>
                 @endforeach
                 <a href="/login" class="rounded bg-white/10 px-3 py-1 hover:bg-white/20">Login</a>
+                <x-lang-toggle :both="false" />
             </nav>
 
             {{-- Mobile toggle --}}
@@ -86,6 +89,7 @@
                     <a href="{{ $item['url'] }}" class="border-b border-white/5 py-2.5 hover:text-emerald-200">{{ $item['label'] }}</a>
                 @endforeach
                 <a href="/login" class="py-2.5 hover:text-emerald-200">Login</a>
+                <div class="py-2.5"><x-lang-toggle :both="false" /></div>
             </nav>
         </div>
     </header>
