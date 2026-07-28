@@ -22,7 +22,7 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($invoices as $invoice)
                         @php($badge = ['paid' => 'bg-emerald-50 text-emerald-700 ring-emerald-600/20', 'pending' => 'bg-amber-50 text-amber-700 ring-amber-600/20', 'void' => 'bg-slate-100 text-slate-500 ring-slate-500/20', 'draft' => 'bg-slate-100 text-slate-500 ring-slate-500/20'][$invoice->status] ?? 'bg-slate-100 text-slate-600 ring-slate-500/20')
-                        <tr class="cursor-pointer hover:bg-slate-50/60" onclick="window.location='{{ route('platform.invoices.show', $invoice) }}'">
+                        <tr class="cursor-pointer" onclick="window.location='{{ route('platform.invoices.show', $invoice) }}'">
                             <td class="px-6 py-3.5 font-mono text-xs text-slate-600">{{ $invoice->number }}</td>
                             <td class="px-6 py-3.5 font-medium text-slate-900">{{ $invoice->tenant?->name }}</td>
                             <td class="px-6 py-3.5 text-right font-semibold text-slate-900">{{ $invoice->currency }} {{ number_format((float) $invoice->total, 2) }}</td>

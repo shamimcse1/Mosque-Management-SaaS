@@ -18,7 +18,7 @@
                     </thead>
                     <tbody class="divide-y divide-gray-100">
                         @forelse ($records as $record)
-                            <tr class="hover:bg-gray-50 cursor-pointer" onclick="window.location='{{ route('nikah.show', $record) }}'">
+                            <tr class="cursor-pointer" onclick="window.location='{{ route('nikah.show', $record) }}'">
                                 <td class="px-6 py-3 font-mono text-xs text-gray-700">{{ $record->certificate_no ?: '—' }}</td>
                                 <td class="px-6 py-3 font-medium text-gray-900">{{ $record->groom_name }}</td>
                                 <td class="px-6 py-3 font-medium text-gray-900">{{ $record->bride_name }}</td>

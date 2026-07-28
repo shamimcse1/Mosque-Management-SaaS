@@ -33,7 +33,7 @@
                     <tbody class="divide-y divide-gray-100">
                         @forelse ($logs as $log)
                             @php($c = ['created' => 'bg-emerald-50 text-emerald-700', 'updated' => 'bg-amber-50 text-amber-700', 'deleted' => 'bg-rose-50 text-rose-700'][$log->action] ?? 'bg-gray-100 text-gray-600')
-                            <tr class="hover:bg-gray-50/60">
+                            <tr>
                                 <td class="px-6 py-3 text-gray-500" title="{{ $log->created_at }}">{{ $log->created_at->diffForHumans() }}</td>
                                 <td class="px-6 py-3 font-medium text-gray-900">{{ $log->user_name ?? 'System' }}</td>
                                 <td class="px-6 py-3"><span class="inline-flex rounded-full px-2 py-0.5 text-xs font-medium {{ $c }}">{{ ucfirst($log->action) }}</span></td>

@@ -3,50 +3,89 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>{{ $tenant?->name ?? 'Mosque' }}@hasSection('title') — @yield('title')@endif</title>
+
+    @php
+        $siteName = $tenant?->name ?? 'Mosque';
+        $pageSection = trim($__env->yieldContent('title'));
+        $pageTitle = $siteName.($pageSection !== '' ? ' — '.$pageSection : '');
+        $metaDesc = $siteName.' — daily prayer times, events, education, donations and community services.';
+        $ldProfile = \App\Modules\MosqueProfile\Models\MosqueProfile::first();
+    @endphp
+    <title>{{ $pageTitle }}</title>
+    <meta name="description" content="{{ $metaDesc }}">
+
+    {{-- Open Graph / social sharing --}}
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ $siteName }}">
+    <meta property="og:title" content="{{ $pageTitle }}">
+    <meta property="og:description" content="{{ $metaDesc }}">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="{{ $pageTitle }}">
+    <meta name="twitter:description" content="{{ $metaDesc }}">
+
+    {{-- Structured data (schema.org Mosque) for rich search results --}}
+    <script type="application/ld+json">
+        {!! json_encode(array_filter([
+            '@'.'context' => 'https://schema.org',
+            '@type'       => 'Mosque',
+            'name'        => $siteName,
+            'url'         => url('/'),
+            'description' => $ldProfile?->about ?: $metaDesc,
+            'telephone'   => $ldProfile?->phone,
+            'email'       => $ldProfile?->email,
+            'address'     => $ldProfile?->address ? ['@type' => 'PostalAddress', 'streetAddress' => $ldProfile->address] : null,
+        ]), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
+    </script>
+
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>[x-cloak]{display:none!important}</style>
 </head>
 <body class="font-sans antialiased bg-gray-50 text-gray-800">
-    <header class="bg-emerald-800 text-white">
-        <div class="{{ $containerClass ?? 'w-full' }} px-4 py-4 flex items-center justify-between">
+    @php
+        $navItems = collect([
+            ['label' => 'Home',          'url' => url('/'),                     'section' => null],
+            ['label' => 'Prayer Times',  'url' => route('public.prayers'),      'section' => null],
+            ['label' => 'Prayer Guide',  'url' => route('public.guide'),        'section' => 'guide'],
+            ['label' => 'Events',        'url' => route('public.events'),       'section' => 'events'],
+            ['label' => 'News',          'url' => route('public.news'),         'section' => 'news'],
+            ['label' => 'Janazah',       'url' => route('public.janazah'),      'section' => 'janazah'],
+            ['label' => 'Janazah Guide', 'url' => route('public.janazah_guide'),'section' => 'janazah_guide'],
+            ['label' => 'Team',          'url' => route('public.team'),         'section' => 'team'],
+            ['label' => 'Madrasah',      'url' => route('public.madrasah'),     'section' => 'classes'],
+            ['label' => 'Zakat',         'url' => route('public.zakat'),        'section' => 'zakat'],
+            ['label' => 'Contact',       'url' => route('public.contact'),      'section' => 'contact'],
+            ['label' => 'Appeals',       'url' => route('public.campaigns'),    'section' => 'campaigns'],
+            ['label' => 'Donate',        'url' => route('public.donate'),       'section' => 'donate'],
+        ])->filter(fn ($i) => $i['section'] === null || $tenant?->showsSection($i['section']));
+    @endphp
+
+    <header class="bg-emerald-800 text-white" x-data="{ open: false }" @keydown.escape.window="open = false">
+        <div class="{{ $containerClass ?? 'w-full' }} px-4 py-4 flex items-center justify-between gap-3">
             <a href="/" class="text-lg font-semibold">{{ $tenant?->name ?? 'Mosque' }}</a>
-            <nav class="flex flex-wrap items-center justify-end gap-x-5 gap-y-2 text-sm">
-                <a href="/" class="hover:text-emerald-200">Home</a>
-                <a href="{{ route('public.prayers') }}" class="hover:text-emerald-200">Prayer Times</a>
-                @if ($tenant?->showsSection('guide'))
-                    <a href="{{ route('public.guide') }}" class="hover:text-emerald-200">Prayer Guide</a>
-                @endif
-                @if ($tenant?->showsSection('events'))
-                    <a href="{{ route('public.events') }}" class="hover:text-emerald-200">Events</a>
-                @endif
-                @if ($tenant?->showsSection('news'))
-                    <a href="{{ route('public.news') }}" class="hover:text-emerald-200">News</a>
-                @endif
-                @if ($tenant?->showsSection('janazah'))
-                    <a href="{{ route('public.janazah') }}" class="hover:text-emerald-200">Janazah</a>
-                @endif
-                @if ($tenant?->showsSection('janazah_guide'))
-                    <a href="{{ route('public.janazah_guide') }}" class="hover:text-emerald-200">Janazah Guide</a>
-                @endif
-                @if ($tenant?->showsSection('team'))
-                    <a href="{{ route('public.team') }}" class="hover:text-emerald-200">Team</a>
-                @endif
-                @if ($tenant?->showsSection('classes'))
-                    <a href="{{ route('public.madrasah') }}" class="hover:text-emerald-200">Madrasah</a>
-                @endif
-                @if ($tenant?->showsSection('zakat'))
-                    <a href="{{ route('public.zakat') }}" class="hover:text-emerald-200">Zakat</a>
-                @endif
-                @if ($tenant?->showsSection('contact'))
-                    <a href="{{ route('public.contact') }}" class="hover:text-emerald-200">Contact</a>
-                @endif
-                @if ($tenant?->showsSection('campaigns'))
-                    <a href="{{ route('public.campaigns') }}" class="hover:text-emerald-200">Appeals</a>
-                @endif
-                @if ($tenant?->showsSection('donate'))
-                    <a href="{{ route('public.donate') }}" class="hover:text-emerald-200">Donate</a>
-                @endif
-                <a href="/login" class="bg-white/10 hover:bg-white/20 rounded px-3 py-1">Login</a>
+
+            {{-- Desktop nav --}}
+            <nav class="hidden flex-wrap items-center justify-end gap-x-4 gap-y-2 text-sm lg:flex">
+                @foreach ($navItems as $item)
+                    <a href="{{ $item['url'] }}" class="hover:text-emerald-200">{{ $item['label'] }}</a>
+                @endforeach
+                <a href="/login" class="rounded bg-white/10 px-3 py-1 hover:bg-white/20">Login</a>
+            </nav>
+
+            {{-- Mobile toggle --}}
+            <button type="button" @click="open = !open" class="text-white lg:hidden" :aria-expanded="open" aria-label="Toggle menu">
+                <svg x-show="!open" class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                <svg x-show="open" x-cloak class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+        </div>
+
+        {{-- Mobile menu --}}
+        <div x-show="open" x-cloak x-transition.opacity class="border-t border-white/10 lg:hidden">
+            <nav class="{{ $containerClass ?? 'w-full' }} flex flex-col px-4 pb-3 text-sm">
+                @foreach ($navItems as $item)
+                    <a href="{{ $item['url'] }}" class="border-b border-white/5 py-2.5 hover:text-emerald-200">{{ $item['label'] }}</a>
+                @endforeach
+                <a href="/login" class="py-2.5 hover:text-emerald-200">Login</a>
             </nav>
         </div>
     </header>

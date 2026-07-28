@@ -39,7 +39,7 @@
                         </thead>
                         <tbody class="divide-y divide-gray-100">
                             @forelse ($rows as $row)
-                                <tr class="hover:bg-gray-50/60">
+                                <tr>
                                     @foreach ($row as $cell)<td class="px-6 py-3 {{ $loop->last ? 'text-right font-medium text-gray-900' : 'text-gray-600' }}">{{ $cell ?: '—' }}</td>@endforeach
                                 </tr>
                             @empty

@@ -37,4 +37,18 @@ class ExamResult extends Model
             default        => 'F',
         };
     }
+
+    /** Grade point from a percentage (Bangladesh GPA-5 scale). */
+    public static function pointFor(float $percent): float
+    {
+        return match (true) {
+            $percent >= 80 => 5.0,
+            $percent >= 70 => 4.0,
+            $percent >= 60 => 3.5,
+            $percent >= 50 => 3.0,
+            $percent >= 40 => 2.0,
+            $percent >= 33 => 1.0,
+            default        => 0.0,
+        };
+    }
 }

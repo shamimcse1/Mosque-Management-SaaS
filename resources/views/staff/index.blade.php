@@ -43,7 +43,7 @@
                     </thead>
                     <tbody class="divide-y divide-gray-100">
                         @forelse ($staff as $member)
-                            <tr class="hover:bg-gray-50 cursor-pointer" onclick="window.location='{{ route('staff.show', $member) }}'">
+                            <tr class="cursor-pointer" onclick="window.location='{{ route('staff.show', $member) }}'">
                                 <td class="px-6 py-3 font-medium text-gray-900">{{ $member->name }}</td>
                                 <td class="px-6 py-3 text-gray-600">{{ $member->designation ?: '—' }}</td>
                                 <td class="px-6 py-3 text-gray-600">{{ $member->phone ?: '—' }}</td>

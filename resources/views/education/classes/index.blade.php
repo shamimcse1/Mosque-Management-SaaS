@@ -16,7 +16,7 @@
                     </thead>
                     <tbody class="divide-y divide-gray-100">
                         @forelse ($classes as $class)
-                            <tr class="hover:bg-gray-50 cursor-pointer" onclick="window.location='{{ route('education.classes.show', $class) }}'">
+                            <tr class="cursor-pointer" onclick="window.location='{{ route('education.classes.show', $class) }}'">
                                 <td class="px-6 py-3 font-medium text-gray-900">{{ $class->name }}</td>
                                 <td class="px-6 py-3 text-gray-600">{{ $class->teacher?->name ?? '—' }}</td>
                                 <td class="px-6 py-3 text-gray-600">{{ $class->schedule ?: '—' }}</td>

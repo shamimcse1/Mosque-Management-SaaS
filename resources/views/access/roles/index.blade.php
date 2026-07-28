@@ -15,7 +15,7 @@
                     <thead><tr class="border-b border-gray-100 text-left text-xs font-semibold uppercase tracking-wide text-gray-400"><th class="px-6 py-3">Role</th><th class="px-6 py-3">Permissions</th><th class="px-6 py-3">Users</th><th class="px-6 py-3"></th></tr></thead>
                     <tbody class="divide-y divide-gray-100">
                         @forelse ($roles as $role)
-                            <tr class="hover:bg-gray-50/60">
+                            <tr>
                                 <td class="px-6 py-3.5 font-medium text-gray-900">{{ $role->name }}</td>
                                 <td class="px-6 py-3.5 text-gray-500">{{ $role->permissions_count }}</td>
                                 <td class="px-6 py-3.5 text-gray-500">{{ $role->users_count }}</td>

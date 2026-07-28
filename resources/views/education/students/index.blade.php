@@ -23,7 +23,7 @@
                     </thead>
                     <tbody class="divide-y divide-gray-100">
                         @forelse ($students as $student)
-                            <tr class="hover:bg-gray-50 cursor-pointer" onclick="window.location='{{ route('education.students.show', $student) }}'">
+                            <tr class="cursor-pointer" onclick="window.location='{{ route('education.students.show', $student) }}'">
                                 <td class="px-6 py-3 font-medium text-gray-900">{{ $student->name }}</td>
                                 <td class="px-6 py-3 text-gray-600">{{ $student->guardian_name ?: '—' }}</td>
                                 <td class="px-6 py-3 text-gray-600">{{ $student->educationClass?->name ?? '—' }}</td>

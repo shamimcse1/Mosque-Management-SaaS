@@ -31,7 +31,7 @@
                 <thead><tr class="border-b border-slate-100 text-left text-xs font-semibold uppercase tracking-wide text-slate-400"><th class="px-6 py-3">Code</th><th class="px-6 py-3">Discount</th><th class="px-6 py-3">Used</th><th class="px-6 py-3">Active</th><th class="px-6 py-3"></th></tr></thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($coupons as $coupon)
-                        <tr class="hover:bg-slate-50/60">
+                        <tr>
                             <td class="px-6 py-3.5 font-mono font-medium text-slate-900">{{ $coupon->code }}</td>
                             <td class="px-6 py-3.5 text-slate-600">{{ $coupon->type === 'percent' ? $coupon->value.'%' : '৳'.number_format((float)$coupon->value, 2) }}</td>
                             <td class="px-6 py-3.5 text-slate-600">{{ $coupon->redeemed_count }}{{ $coupon->max_redemptions ? '/'.$coupon->max_redemptions : '' }}</td>

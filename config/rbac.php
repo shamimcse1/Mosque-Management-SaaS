@@ -26,8 +26,9 @@ return [
         'donations.view', 'donations.manage',
         // Events
         'events.view', 'events.manage',
-        // Education
-        'education.view', 'education.manage',
+        // Education (education.teach = teacher academic ops; education.fees =
+        // accountant fee ops; education.self = student/parent read-own portals)
+        'education.view', 'education.manage', 'education.teach', 'education.fees', 'education.self',
         // Announcements
         'announcements.view', 'announcements.manage',
         // Nikah
@@ -58,6 +59,7 @@ return [
             'finance.view', 'finance.manage',
             'donations.view', 'donations.manage',
             'reports.view',
+            'education.view', 'education.fees',
         ],
 
         'Staff' => [
@@ -70,6 +72,20 @@ return [
             'prayer.view',
             'announcements.view',
             'events.view',
+        ],
+
+        // Education portal roles (mobile API actors).
+        'Teacher' => [
+            'education.view', 'education.teach',
+            'announcements.view',
+        ],
+
+        'Student' => [
+            'education.self',
+        ],
+
+        'Parent' => [
+            'education.self',
         ],
     ],
 

@@ -7,12 +7,19 @@ export default {
         './vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php',
         './storage/framework/views/*.php',
         './resources/views/**/*.blade.php',
+        './resources/js/**/*.js', // portal.js builds Tailwind classes in JS strings
     ],
 
     theme: {
         extend: {
             fontFamily: {
                 sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+            },
+            colors: {
+                brand: {
+                    50: '#ecfdf5', 100: '#d1fae5', 200: '#a7f3d0',
+                    500: '#10b981', 600: '#059669', 700: '#047857',
+                },
             },
         },
     },

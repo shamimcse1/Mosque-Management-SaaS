@@ -15,7 +15,7 @@
                     <thead><tr class="border-b border-gray-100 text-left text-xs font-semibold uppercase tracking-wide text-gray-400"><th class="px-6 py-3">Name</th><th class="px-6 py-3">Email</th><th class="px-6 py-3">Role</th><th class="px-6 py-3"></th></tr></thead>
                     <tbody class="divide-y divide-gray-100">
                         @forelse ($users as $user)
-                            <tr class="hover:bg-gray-50/60">
+                            <tr>
                                 <td class="px-6 py-3.5 font-medium text-gray-900">{{ $user->name }}</td>
                                 <td class="px-6 py-3.5 text-gray-600">{{ $user->email }}</td>
                                 <td class="px-6 py-3.5"><span class="inline-flex rounded-full bg-gray-100 px-2.5 py-0.5 text-xs font-medium text-gray-600">{{ $user->getRoleNames()->first() ?? '—' }}</span></td>

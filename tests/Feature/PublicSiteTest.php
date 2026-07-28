@@ -366,6 +366,64 @@ class PublicSiteTest extends TestCase
         $this->get('http://peace.localhost/funeral-guide')->assertNotFound();
     }
 
+    public function test_public_pages_have_seo_and_og_meta(): void
+    {
+        $this->makeTenant('peace');
+
+        $this->get('http://peace.localhost/')->assertOk()
+            ->assertSee('name="description"', false)
+            ->assertSee('property="og:site_name"', false)
+            ->assertSee('property="og:url"', false)
+            ->assertSee('Peace Mosque', false);
+    }
+
+    public function test_public_pages_emit_json_ld_structured_data(): void
+    {
+        $tenant = $this->makeTenant('peace');
+        app(TenantContext::class)->runAs($tenant, fn () => MosqueProfile::first()->update([
+            'phone' => '0170000123', 'address' => '12 Peace Ave',
+        ]));
+
+        $this->get('http://peace.localhost/')->assertOk()
+            ->assertSee('application/ld+json', false)
+            ->assertSee('"@context":"https://schema.org"', false)  // must not be mangled by Blade's @context directive
+            ->assertSee('"@type":"Mosque"', false)
+            ->assertSee('0170000123', false);
+    }
+
+    public function test_robots_and_sitemap_for_a_public_mosque(): void
+    {
+        $this->makeTenant('peace');
+
+        $robots = $this->get('http://peace.localhost/robots.txt');
+        $robots->assertOk()->assertSee('Sitemap: http://peace.localhost/sitemap.xml', false);
+        $this->assertStringContainsString('text/plain', $robots->headers->get('content-type'));
+
+        $sitemap = $this->get('http://peace.localhost/sitemap.xml');
+        $sitemap->assertOk()
+            ->assertSee('http://peace.localhost/prayer-times', false)
+            ->assertSee('http://peace.localhost/prayer-guide', false);
+        $this->assertStringContainsString('xml', $sitemap->headers->get('content-type'));
+    }
+
+    public function test_sitemap_excludes_hidden_sections(): void
+    {
+        $tenant = $this->makeTenant('peace');
+        $tenant->update(['website_sections' => ['guide' => false]]);
+
+        $this->get('http://peace.localhost/sitemap.xml')->assertOk()
+            ->assertSee('/prayer-times', false)
+            ->assertDontSee('/prayer-guide', false);
+    }
+
+    public function test_robots_disallows_a_non_public_tenant(): void
+    {
+        $this->makeTenant('starter', 'starter'); // Starter lacks website.public
+
+        $this->get('http://starter.localhost/robots.txt')->assertOk()->assertSee('Disallow: /', false);
+        $this->get('http://starter.localhost/sitemap.xml')->assertNotFound();
+    }
+
     public function test_qibla_and_calendar_render(): void
     {
         $this->makeTenant('peace');

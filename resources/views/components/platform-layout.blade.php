@@ -62,25 +62,6 @@
                     </a>
                 @endforeach
             </nav>
-
-            {{-- User / logout --}}
-            <div class="border-t border-white/5 p-3">
-                <div class="flex items-center gap-3 rounded-lg px-3 py-2">
-                    <div class="flex h-8 w-8 items-center justify-center rounded-full bg-slate-700 text-xs font-semibold text-white">
-                        {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <div class="truncate text-sm font-medium text-white">{{ auth()->user()->name }}</div>
-                        <div class="truncate text-[11px] text-slate-500">Super Admin</div>
-                    </div>
-                    <form method="POST" action="{{ route('logout') }}">
-                        @csrf
-                        <button title="Log out" class="text-slate-500 hover:text-white">
-                            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" /></svg>
-                        </button>
-                    </form>
-                </div>
-            </div>
         </div>
     </aside>
 
@@ -97,10 +78,44 @@
                 <div class="min-w-0 flex-1">
                     <h1 class="truncate text-lg font-semibold text-slate-900">{{ $title }}</h1>
                 </div>
-                <div class="text-slate-400 hover:text-slate-600">@include('layouts.partials.theme-toggle')</div>
                 @isset($actions)
                     <div class="flex flex-wrap items-center gap-2">{{ $actions }}</div>
                 @endisset
+
+                {{-- Right-side controls: theme, notifications, then the signed-in admin. --}}
+                <div class="ms-auto flex items-center gap-2 sm:ms-0">
+                    <div class="text-slate-400 hover:text-slate-600">@include('layouts.partials.theme-toggle')</div>
+
+                    {{-- Notifications --}}
+                    @php($unread = auth()->user()->unreadNotifications()->count())
+                    <a href="{{ route('platform.notifications.index') }}" class="relative text-slate-400 hover:text-slate-600" title="Notifications">
+                        <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6 6 0 10-12 0v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
+                        @if ($unread > 0)
+                            <span class="absolute -right-1 -top-1 rounded-full bg-rose-500 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">{{ $unread > 9 ? '9+' : $unread }}</span>
+                        @endif
+                    </a>
+
+                    {{-- User menu --}}
+                    <x-dropdown align="right" width="48">
+                        <x-slot name="trigger">
+                            <button class="flex items-center gap-2 rounded-full py-1 pl-1 pr-2 text-sm hover:bg-gray-100">
+                                <span class="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 text-xs font-semibold text-white">{{ strtoupper(substr(auth()->user()->name, 0, 1)) }}</span>
+                                <span class="hidden text-start leading-tight sm:block">
+                                    <span class="block font-medium text-slate-700">{{ auth()->user()->name }}</span>
+                                    <span class="block text-[11px] text-slate-400">Super Admin</span>
+                                </span>
+                            </button>
+                        </x-slot>
+                        <x-slot name="content">
+                            <x-dropdown-link :href="route('platform.profile.edit')">{{ __('Profile') }}</x-dropdown-link>
+                            <x-dropdown-link :href="route('platform.notifications.index')">{{ __('Notifications') }}</x-dropdown-link>
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <x-dropdown-link :href="route('logout')" onclick="event.preventDefault(); this.closest('form').submit();">{{ __('Log Out') }}</x-dropdown-link>
+                            </form>
+                        </x-slot>
+                    </x-dropdown>
+                </div>
             </div>
         </header>
 

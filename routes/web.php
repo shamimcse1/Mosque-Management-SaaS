@@ -43,12 +43,20 @@ use App\Modules\Billing\Http\Controllers\Admin\CouponController;
 use App\Modules\Billing\Http\Controllers\Admin\InvoiceController as AdminInvoiceController;
 use App\Modules\Billing\Http\Controllers\TenantBillingController;
 use App\Modules\Platform\Http\Controllers\OnboardingController;
+use App\Modules\Platform\Http\Controllers\PlatformAccountController;
 use App\Modules\Platform\Http\Controllers\PlatformDashboardController;
 use App\Modules\Platform\Http\Controllers\TenantController;
 use Illuminate\Support\Facades\Route;
 
 // Host-aware landing: central marketing, or a mosque's public home.
 Route::get('/', [RootController::class, 'index'])->name('root');
+
+// Web portal SPA — token-authenticated (consumes /api/v1), host-agnostic.
+Route::view('/app', 'portal')->name('portal');
+
+// Host-aware SEO endpoints (per-mosque robots + sitemap).
+Route::get('/robots.txt', [RootController::class, 'robots'])->name('public.robots');
+Route::get('/sitemap.xml', [RootController::class, 'sitemap'])->name('public.sitemap');
 
 // Public mosque website (tenant subdomain, no auth), gated by the website feature.
 // Paths are chosen to not collide with the authenticated app on the same host.
@@ -122,6 +130,16 @@ Route::prefix('admin')->name('platform.')->middleware(['auth', 'platform'])->gro
     Route::post('coupons', [CouponController::class, 'store'])->name('coupons.store');
     Route::put('coupons/{coupon}', [CouponController::class, 'update'])->name('coupons.update');
     Route::delete('coupons/{coupon}', [CouponController::class, 'destroy'])->name('coupons.destroy');
+
+    // The admin's own account — the tenant profile/notification routes are
+    // behind `tenant` middleware and 404 on the central domain.
+    Route::get('profile', [PlatformAccountController::class, 'edit'])->name('profile.edit');
+    Route::patch('profile', [PlatformAccountController::class, 'update'])->name('profile.update');
+
+    Route::get('notifications', [PlatformAccountController::class, 'notifications'])->name('notifications.index');
+    Route::post('notifications/read-all', [PlatformAccountController::class, 'readAll'])->name('notifications.read_all');
+    Route::post('notifications/{id}/read', [PlatformAccountController::class, 'read'])->name('notifications.read');
+    Route::put('notifications/prefs', [PlatformAccountController::class, 'updatePrefs'])->name('notifications.prefs');
 });
 
 /*
@@ -130,9 +148,7 @@ Route::prefix('admin')->name('platform.')->middleware(['auth', 'platform'])->gro
  * and the spatie team id before `auth` runs.
  */
 Route::middleware(['tenant', 'auth', 'tenant.member'])->group(function () {
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->name('dashboard');
+    Route::get('/dashboard', [\App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard');
 
     // Members — gated by the plan feature, then per-action by permission.
     Route::middleware('feature:module.members')->group(function () {

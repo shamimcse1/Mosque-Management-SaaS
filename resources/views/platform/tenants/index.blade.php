@@ -37,7 +37,7 @@
                 <tbody class="divide-y divide-slate-100">
                     @forelse ($tenants as $tenant)
                         @php($badge = ['active' => 'bg-emerald-50 text-emerald-700 ring-emerald-600/20', 'trial' => 'bg-amber-50 text-amber-700 ring-amber-600/20', 'suspended' => 'bg-rose-50 text-rose-700 ring-rose-600/20'][$tenant->status] ?? 'bg-slate-100 text-slate-600 ring-slate-500/20')
-                        <tr class="hover:bg-slate-50/60">
+                        <tr>
                             <td class="px-6 py-3.5">
                                 <a href="{{ route('platform.tenants.show', $tenant) }}" class="flex items-center gap-3">
                                     <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-slate-100 to-slate-200 text-sm font-semibold text-slate-600">{{ strtoupper(substr($tenant->name, 0, 1)) }}</span>

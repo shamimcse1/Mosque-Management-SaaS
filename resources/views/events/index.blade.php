@@ -34,7 +34,7 @@
                     </thead>
                     <tbody class="divide-y divide-gray-100">
                         @forelse ($events as $event)
-                            <tr class="hover:bg-gray-50 cursor-pointer" onclick="window.location='{{ route('events.show', $event) }}'">
+                            <tr class="cursor-pointer" onclick="window.location='{{ route('events.show', $event) }}'">
                                 <td class="px-6 py-3 font-medium text-gray-900">{{ $event->title }}</td>
                                 <td class="px-6 py-3 text-gray-600 capitalize">{{ $event->type }}</td>
                                 <td class="px-6 py-3 text-gray-600">{{ $event->starts_at->format('d M Y, g:i A') }}</td>

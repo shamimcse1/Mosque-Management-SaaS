@@ -32,7 +32,7 @@
                     </thead>
                     <tbody class="divide-y divide-gray-100">
                         @forelse ($assets as $asset)
-                            <tr class="hover:bg-gray-50 cursor-pointer" onclick="window.location='{{ route('assets.show', $asset) }}'">
+                            <tr class="cursor-pointer" onclick="window.location='{{ route('assets.show', $asset) }}'">
                                 <td class="px-6 py-3 font-medium text-gray-900">{{ $asset->name }}</td>
                                 <td class="px-6 py-3 text-gray-600">{{ ucwords(str_replace('_', ' ', $asset->category)) }}</td>
                                 <td class="px-6 py-3 text-gray-600">{{ $asset->location ?: '—' }}</td>

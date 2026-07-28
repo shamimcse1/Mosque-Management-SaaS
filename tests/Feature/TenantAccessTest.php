@@ -77,4 +77,17 @@ class TenantAccessTest extends TestCase
             ->get('http://peace.localhost/dashboard')
             ->assertOk();
     }
+
+    public function test_dashboard_shows_operational_widgets_for_the_admin(): void
+    {
+        $this->makeTenant('peace'); // Professional plan → all modules
+        $admin = User::where('email', 'admin@peace.test')->first();
+
+        $this->actingAs($admin)->get('http://peace.localhost/dashboard')->assertOk()
+            ->assertSee('Assalamu Alaikum')
+            ->assertSee('Donations (this month)')
+            ->assertSee('Upcoming events')
+            ->assertSee('Recent donations')
+            ->assertSee('Your plan');
+    }
 }

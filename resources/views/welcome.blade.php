@@ -17,17 +17,18 @@
     {{-- Nav --}}
     <header class="sticky top-0 z-20 border-b border-gray-200 bg-white/80 backdrop-blur">
         <div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3.5 sm:px-6">
-            <a href="/" class="flex items-center gap-2.5">
-                <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 font-bold text-white">
+            <a href="/" class="flex shrink-0 items-center gap-2.5">
+                <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-500 to-teal-600 font-bold text-white">
                     {{ strtoupper(substr($brand, 0, 1)) }}
                 </span>
-                <span class="text-sm font-semibold text-gray-900">{{ $brand }}</span>
+                <span class="whitespace-nowrap text-sm font-semibold text-gray-900">{{ $brand }}</span>
             </a>
             <nav class="ms-auto flex items-center gap-2 sm:gap-3">
                 @include('layouts.partials.theme-toggle')
-                <a href="{{ route('login') }}" class="rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:text-gray-900">Log in</a>
+                {{-- Redundant on mobile (the hero has a Log in CTA), so hidden on small screens. --}}
+                <a href="{{ route('login') }}" class="hidden rounded-lg px-3 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 sm:inline-block">Log in</a>
                 <a href="{{ route('onboarding.show') }}"
-                   class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700">
+                   class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-emerald-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700">
                     Start free
                 </a>
             </nav>

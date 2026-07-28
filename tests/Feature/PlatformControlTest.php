@@ -41,7 +41,12 @@ class PlatformControlTest extends TestCase
         $this->actingAs($this->platformAdmin())->get('/admin')
             ->assertOk()
             ->assertSee('Overview')
-            ->assertSee('Monthly Recurring Revenue');
+            ->assertSee('Monthly Recurring Revenue')
+            ->assertSee('Collected this month')
+            ->assertSee('Tenant Health')
+            ->assertSee('Plan Mix')
+            ->assertSee('Trials Ending Soon')
+            ->assertSee('Recent Invoices');
     }
 
     public function test_platform_admin_can_create_a_tenant(): void
